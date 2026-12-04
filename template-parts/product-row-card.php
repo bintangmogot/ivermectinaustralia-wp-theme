@@ -21,7 +21,6 @@ $qty_heading = $option('quantity_heading');
 $labels      = [
     'in_stock'     => $option('in_stock_label'),
     'out_of_stock' => $option('out_of_stock_label'),
-    'per_tab'      => $option('per_tab_label'),
     'add_to_cart'  => $option('add_to_cart_label'),
     'details'      => $option('details_label'),
 ];
@@ -30,10 +29,14 @@ if ($tab_label === '' && $product->is_featured() && function_exists('ivermectin_
     $tab_label = $option('best_seller_label');
 }
 
+$review_summary  = function_exists('ivermectin_get_product_review_summary') ? ivermectin_get_product_review_summary($product->get_id()) : null;
+$review_count    = (int) ($review_summary['review_count'] ?? 0);
+$average_rating  = $review_summary['average_rating'] ?? null;
+$no_reviews_text = $option('product_no_reviews_text') ?: 'Customer reviews';
+
 $is_variable = $product->is_type('variable');
 $first_price = wc_price((float) wc_get_price_to_display($product));
 $cart_url    = $product->is_purchasable() && !$is_variable ? $product->add_to_cart_url() : '';
-$per_tab     = '';
 if ($is_variable) {
     $variations = $product->get_available_variations();
     if (function_exists('ivermectin_sort_product_variations')) {
@@ -46,10 +49,6 @@ if ($is_variable) {
             ['add-to-cart' => $product->get_id(), 'variation_id' => $first['variation_id']],
             array_map('rawurlencode', array_filter($first['attributes']))
         ), wc_get_cart_url());
-        $first_label = implode(' ', array_filter($first['attributes']));
-        if (preg_match('/\d+/', $first_label, $count_match) && (int) $count_match[0] > 0) {
-            $per_tab = wc_price($first['display_price'] / (int) $count_match[0], ['decimals' => 2]);
-        }
     }
 }
 
@@ -87,7 +86,28 @@ if ($strength !== '' && preg_match('/^\s*([\d.]+)\s*([a-z]+)\s*$/i', $strength, 
 
         <div class="iva-prow-price mt-auto flex items-end justify-between gap-3 border-t border-dashed border-border pt-3">
             <span class="font-heading text-[1.375rem] font-extrabold leading-none text-primary sm:text-[1.75rem]" data-iva-price><?= wp_kses_post($first_price) ?></span>
-            <?php if ($per_tab !== '') : ?><span class="text-right text-xs text-muted-foreground"><span class="font-bold text-foreground" data-iva-unit-out><?= wp_kses_post($per_tab) ?></span> <?= esc_html($labels['per_tab']) ?></span><?php endif; ?>
+            <a href="<?= esc_url($link . '#product-reviews') ?>" class="inline-flex flex-wrap items-center justify-start gap-x-1.5 gap-y-0.5 text-xs font-semibold text-primary transition-colors hover:text-link md:justify-end" data-product-card-reviews>
+                <span class="inline-flex items-center gap-0.5 shrink-0" role="img" aria-label="<?= esc_attr($average_rating !== null ? sprintf(__('%s out of 5 stars', 'ivermectin-australia'), number_format_i18n($average_rating, 1)) : __('Customer reviews', 'ivermectin-australia')) ?>">
+                    <?php for ($star = 1; $star <= 5; $star++) :
+                        $fill_pct = $average_rating !== null ? max(0, min(1, $average_rating - $star + 1)) * 100 : 0;
+                    ?>
+                    <span class="relative inline-block h-3.5 w-3.5">
+                        <svg class="h-3.5 w-3.5 text-slate-300 fill-current" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 2.9 6.2 6.8 1-4.9 4.8L18 21l-6-3.2L5.9 21l1.2-7-5-4.8 6.9-1L12 2Z"/></svg>
+                        <?php if ($fill_pct > 0) : ?>
+                        <span class="absolute inset-0 overflow-hidden text-amber-500" style="width: <?= esc_attr($fill_pct) ?>%">
+                            <svg class="h-3.5 w-3.5 fill-current" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 2.9 6.2 6.8 1-4.9 4.8L18 21l-6-3.2L5.9 21l1.2-7-5-4.8 6.9-1L12 2Z"/></svg>
+                        </span>
+                        <?php endif; ?>
+                    </span>
+                    <?php endfor; ?>
+                </span>
+                <?php if ($review_count > 0 && $average_rating !== null) : ?>
+                    <span class="font-bold text-foreground"><?= esc_html(number_format_i18n($average_rating, 1)) ?></span>
+                    <span class="text-muted-foreground underline underline-offset-2">(<?= esc_html(sprintf(_n('%s review', '%s reviews', $review_count, 'ivermectin-australia'), number_format_i18n($review_count))) ?>)</span>
+                <?php else : ?>
+                    <span class="text-muted-foreground underline underline-offset-2"><?= esc_html($no_reviews_text) ?></span>
+                <?php endif; ?>
+            </a>
         </div>
 
         <div class="mt-3 flex flex-col gap-2 lg:grid lg:grid-cols-[1fr_auto]">

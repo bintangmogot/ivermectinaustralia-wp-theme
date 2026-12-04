@@ -213,19 +213,33 @@ $product_specs = array_values(array_filter($product_specs, static function (arra
                 <?= esc_html($product->get_name()) ?>
             </h1>
 
-            <div class="mb-5 flex flex-wrap items-baseline gap-3">
-                <span class="text-3xl md:text-4xl font-black text-primary" data-testid="text-product-price">
-                    <?php
-                    if ($product->is_type('variable')) {
-                        $initial_price = isset($variations[$default_variation_index]['display_price'])
-                            ? (float) $variations[$default_variation_index]['display_price']
-                            : (float) $product->get_variation_price('min');
-                        echo wp_kses_post(wc_price($initial_price));
-                    } else {
-                        echo $product->get_price_html();
-                    }
-                    ?>
-                </span>
+            <?php
+            $product_review_count = (int) ($review_summary['review_count'] ?? 0);
+            $product_avg_rating = $review_summary['average_rating'] ?? null;
+            ?>
+            <div class="mb-5">
+                <a href="#product-reviews" data-product-review-link class="inline-flex w-fit flex-wrap items-center gap-2 rounded-sm text-sm font-bold text-primary transition-colors hover:text-link focus-visible:outline-2 focus-visible:outline-offset-4">
+                    <span class="inline-flex items-center gap-0.5 shrink-0" role="img" aria-label="<?= esc_attr($product_avg_rating !== null ? sprintf(__('%s out of 5 stars', 'ivermectin-australia'), number_format_i18n($product_avg_rating, 1)) : __('Customer reviews', 'ivermectin-australia')) ?>">
+                        <?php for ($star = 1; $star <= 5; $star++) :
+                            $star_fill = $product_avg_rating !== null ? max(0, min(1, $product_avg_rating - $star + 1)) * 100 : 0;
+                        ?>
+                        <span class="relative inline-block h-4 w-4">
+                            <svg class="h-4 w-4 text-slate-300 fill-current" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 2.9 6.2 6.8 1-4.9 4.8L18 21l-6-3.2L5.9 21l1.2-7-5-4.8 6.9-1L12 2Z"/></svg>
+                            <?php if ($star_fill > 0) : ?>
+                            <span class="absolute inset-0 overflow-hidden text-amber-500" style="width: <?= esc_attr($star_fill) ?>%">
+                                <svg class="h-4 w-4 fill-current" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 2.9 6.2 6.8 1-4.9 4.8L18 21l-6-3.2L5.9 21l1.2-7-5-4.8 6.9-1L12 2Z"/></svg>
+                            </span>
+                            <?php endif; ?>
+                        </span>
+                        <?php endfor; ?>
+                    </span>
+                    <?php if ($product_review_count > 0 && $product_avg_rating !== null) : ?>
+                        <span class="font-extrabold text-foreground"><?= esc_html(number_format_i18n($product_avg_rating, 1)) ?>/5</span>
+                        <span class="underline underline-offset-4"><?= esc_html(sprintf(_n('%s customer review', '%s customer reviews', $product_review_count, 'ivermectin-australia'), number_format_i18n($product_review_count))) ?></span>
+                    <?php else : ?>
+                        <span class="underline underline-offset-4"><?= esc_html($no_reviews_text ?: 'Customer reviews') ?></span>
+                    <?php endif; ?>
+                </a>
             </div>
 
             <div class="prose prose-sm text-slate-600 mb-6 max-w-none leading-relaxed" data-testid="text-product-description">
