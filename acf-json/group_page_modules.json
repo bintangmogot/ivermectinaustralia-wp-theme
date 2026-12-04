@@ -3025,7 +3025,7 @@
                             "name": "button_text",
                             "aria-label": "",
                             "type": "text",
-                            "instructions": "",
+                            "instructions": "Text on the button below the articles (defaults to Read more Insights when Show 'View All' Button is enabled).",
                             "required": 0,
                             "conditional_logic": 0,
                             "wrapper": {
@@ -3033,9 +3033,9 @@
                                 "class": "",
                                 "id": ""
                             },
-                            "default_value": "",
+                            "default_value": "Read more Insights",
                             "maxlength": "",
-                            "placeholder": "",
+                            "placeholder": "Read more Insights",
                             "prepend": "",
                             "append": ""
                         },
@@ -3045,7 +3045,7 @@
                             "name": "button_url",
                             "aria-label": "",
                             "type": "text",
-                            "instructions": "URL for the blog archive button (e.g. /blog).",
+                            "instructions": "URL for the blog archive button (e.g. /insights/). Leave blank to link automatically to the Insights page.",
                             "required": 0,
                             "conditional_logic": 0,
                             "wrapper": {
@@ -3055,7 +3055,7 @@
                             },
                             "default_value": "",
                             "maxlength": "",
-                            "placeholder": "",
+                            "placeholder": "/insights/",
                             "prepend": "",
                             "append": ""
                         }

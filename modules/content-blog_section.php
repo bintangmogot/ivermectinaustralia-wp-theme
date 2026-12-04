@@ -16,9 +16,17 @@ $posts_count = (int) get_sub_field('posts_count') ?: (is_front_page() ? 3 : 9);
 $show_all    = (bool) get_sub_field('show_view_all');
 $selected    = get_sub_field('selected_posts');
 
+if ($show_all && $button_text === '') {
+    $button_text = 'Read more Insights';
+}
 if ($button_url === '') {
     $blog_page_id = (int) get_option('page_for_posts');
-    $button_url   = $blog_page_id ? (string) get_permalink($blog_page_id) : '';
+    if ($blog_page_id) {
+        $button_url = (string) get_permalink($blog_page_id);
+    } else {
+        $insights_page = get_page_by_path('insights') ?: get_page_by_path('blog');
+        $button_url    = $insights_page ? (string) get_permalink($insights_page) : (string) get_post_type_archive_link('post');
+    }
 }
 if (is_home() || is_archive()) {
     $show_all = false;
