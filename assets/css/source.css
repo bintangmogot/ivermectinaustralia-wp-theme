@@ -2187,8 +2187,8 @@ a[aria-label="Ivermectin Australia"] > span:first-child::after {
  * LOGO & BADGE RESETS (Prevent WooCommerce / Theme Image Overrides)
  * ============================================================
  */
-.woocommerce header img,
-.woocommerce-page header img,
+.woocommerce header img:not(.emoji):not(.wp-smiley),
+.woocommerce-page header img:not(.emoji):not(.wp-smiley),
 .woocommerce .site-logo-img,
 .woocommerce-page .site-logo-img,
 header .site-logo-img,
@@ -2201,8 +2201,8 @@ header .site-logo-img,
 }
 
 @media (min-width: 640px) {
-  .woocommerce header img,
-  .woocommerce-page header img,
+  .woocommerce header img:not(.emoji):not(.wp-smiley),
+  .woocommerce-page header img:not(.emoji):not(.wp-smiley),
   .woocommerce .site-logo-img,
   .woocommerce-page .site-logo-img,
   header .site-logo-img,
@@ -4023,3 +4023,44 @@ body.woocommerce-checkout .xoo-wsc-basket { display: none !important; }
 .xoo-wsc-sum-col, .xoo-wsc-sm-info, .xoo-wsc-sm-left { min-width: 0; }
 .xoo-wsc-sm-left { flex: 1 1 0%; }
 .xoo-wsc-pname, .xoo-wsc-pname a { overflow-wrap: anywhere; }
+
+/*
+ * ============================================================
+ * WORDPRESS INLINE EMOJIS (img.emoji / img.wp-smiley)
+ * Keeps emoji icons inline at 1em matching surrounding text size
+ * across breadcrumbs, headings, prose, and WooCommerce headers.
+ * ============================================================
+ */
+img.emoji,
+img.wp-smiley,
+.woocommerce header img.emoji,
+.woocommerce header img.wp-smiley,
+.woocommerce-page header img.emoji,
+.woocommerce-page header img.wp-smiley,
+.prose img.emoji,
+.prose img.wp-smiley,
+.iva-prose img.emoji,
+.iva-prose img.wp-smiley {
+  display: inline !important;
+  width: 1em !important;
+  height: 1em !important;
+  max-width: 1em !important;
+  max-height: 1em !important;
+  vertical-align: -0.1em !important;
+  margin: 0 0.07em !important;
+  padding: 0 !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: none !important;
+}
+
+/* Keep breadcrumb items and separators aligned inline without stretching row height */
+.iva-crumbs-sep {
+  flex-shrink: 0;
+}
+
+.iva-crumbs a,
+.iva-crumbs [aria-current] {
+  line-height: 1.4;
+}
