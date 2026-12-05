@@ -3,7 +3,7 @@
  * Australian dollar currency symbol & Side Cart Price Controls.
  *
  * 1. Display currency strictly as $ without the "A" prefix across the site and side cart.
- * 2. Set Side Cart checkout button price to match the product subtotal (excluding shipping/insurance).
+ * 2. Set Side Cart checkout button label strictly to "Proceed to Checkout" (no price or dash).
  */
 
 defined('ABSPATH') || exit;
@@ -37,29 +37,11 @@ add_filter('woocommerce_cart_total', function($cart_total) {
     return str_replace(array('A$', 'A&#36;', 'A&dollar;'), '$', $cart_total);
 }, 999, 1);
 
-// 2. Side Cart: Set Checkout button price to match product subtotal (not order total) and strip 'A'
-add_filter('xoo_wsc_footer_buttons_args', 'ivermectin_side_cart_checkout_button_subtotal', 99);
+// 2. Side Cart: Set checkout button label strictly to "Proceed to Checkout" (no price or dash)
+add_filter('xoo_wsc_footer_buttons_args', 'ivermectin_side_cart_checkout_button_subtotal', 999);
 function ivermectin_side_cart_checkout_button_subtotal($args) {
-    if (isset($args['buttons']['checkout']) && function_exists('WC') && WC()->cart && !WC()->cart->is_empty()) {
-        // Extract button text prefix (defaults to 'Checkout')
-        $chk_text = 'Checkout';
-        if (class_exists('Xoo_Wsc_Template_Args') && !empty(Xoo_Wsc_Template_Args::$gl['sct-ft-chkbtn'])) {
-            $chk_text = trim(Xoo_Wsc_Template_Args::$gl['sct-ft-chkbtn']);
-        }
-        $chk_text = rtrim($chk_text, '- ');
-
-        $show_total = true;
-        if (class_exists('Xoo_Wsc_Template_Args') && isset(Xoo_Wsc_Template_Args::$gl['scf-chkbtntotal-en'])) {
-            $show_total = (Xoo_Wsc_Template_Args::$gl['scf-chkbtntotal-en'] === 'yes');
-        }
-
-        if ($show_total) {
-            // Product subtotal only (excludes shipping and insurance), reduced to digits and the $ sign.
-            $subtotal = preg_replace('/[^0-9\.,\$]/', '', wp_strip_all_tags(WC()->cart->get_cart_subtotal()));
-            $args['buttons']['checkout']['label'] = $chk_text . ' - ' . $subtotal;
-        } else {
-            $args['buttons']['checkout']['label'] = $chk_text;
-        }
+    if (isset($args['buttons']['checkout']) && is_array($args['buttons']['checkout'])) {
+        $args['buttons']['checkout']['label'] = esc_html__('Proceed to Checkout', 'ivermectin-australia');
     }
     return $args;
 }
