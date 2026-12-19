@@ -32,7 +32,6 @@ function ivermectin_theme_setup() {
         'footer_quick'    => __('Footer Quick Links', 'ivermectin-australia'),
         'footer_info'     => __('Footer Information', 'ivermectin-australia'),
         'footer_trending' => __('Footer Trending Products', 'ivermectin-australia'),
-        'footer_cities'   => __('Footer Delivery Cities', 'ivermectin-australia'),
     ));
 
     // HTML5 markup support

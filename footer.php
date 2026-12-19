@@ -42,7 +42,7 @@ $locations = get_nav_menu_locations();
 $footer_sections = [];
 $footer_sources = [
     'footer_menu' => ['footer_trending'],
-    'footer_menu_2' => ['footer_quick', 'footer_cities'],
+    'footer_menu_2' => ['footer_quick'],
     'footer_menu_3' => ['footer_info'],
 ];
 foreach ($footer_sources as $field => $slots) {
@@ -55,11 +55,18 @@ foreach ($footer_sources as $field => $slots) {
             $footer_sections[] = $groups[$index];
         }
     }
-    // Preserve any additional saved groups, even when an editor assigns a menu.
+    // Preserve any additional saved groups (excluding retired Areas Delivered city lists).
     foreach (array_slice($groups, count($slots)) as $group) {
+        if (stripos((string) ($group['title'] ?? ''), 'areas delivered') !== false) {
+            continue;
+        }
         $footer_sections[] = $group;
     }
 }
+$footer_sections = array_values(array_filter($footer_sections, static function ($section) {
+    return stripos((string) ($section['title'] ?? ''), 'areas delivered') === false;
+}));
+$footer_col_count = count($footer_sections) + 1;
 
 $pre_footer_enabled = $opt('pre_footer_badges_enabled');
 $pre_footer_badges  = $opt('pre_footer_badges');
@@ -95,7 +102,7 @@ if (is_front_page() && empty($GLOBALS['ivermectin_support_cta_rendered'])) {
     <?php endif; ?>
 
     <div class="container-site relative z-10 py-12 md:py-16">
-        <div class="iva-footer-grid grid grid-cols-2 gap-x-6 gap-y-10 xl:grid-cols-[minmax(22rem,2.3fr)_minmax(0,1.25fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)] xl:gap-x-10">
+        <div class="iva-footer-grid grid grid-cols-2 gap-x-6 gap-y-10 xl:grid-cols-[minmax(22rem,2.3fr)_minmax(0,1.25fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)] xl:gap-x-10" data-footer-cols="<?= esc_attr((string) $footer_col_count) ?>">
             <div>
                 <?php ivermectin_the_logo('h-11 w-auto object-contain', 'footer'); ?>
                 <?php if (trim($description) !== '') : ?><div class="iva-footer-description mt-4 text-sm leading-relaxed text-white/80"><?= wp_kses_post(wpautop($description)) ?></div><?php endif; ?>
